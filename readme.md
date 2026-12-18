@@ -26,6 +26,8 @@ Check out https://learn.microsoft.com/en-us/azure/devops/extend/get-started to l
 
 ### Developing and Testing
 
+Use Node.js 24 or later. The included `.nvmrc` selects Node.js 24 with nvm.
+
 #### Customizing this extension ####
 
 This extension does a best effort to copy relevant information - including Title, AssignedTo, AreaPath, Description and any required fields. You may want additional custom fields to copy on split. We cannot support everyone's custom configuration, so we've tried to make it easy to clone this repo and create your own version of this extension. 
