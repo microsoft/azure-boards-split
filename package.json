@@ -18,7 +18,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "file-loader": "^6.2.0",
-    "rimraf": "^3.0.2",
+    "rimraf": "^6.1.4",
     "sass": "^1.90.0",
     "sass-loader": "^16.0.5",
     "style-loader": "^4.0.0",
@@ -26,21 +26,27 @@
     "ts-loader": "^9.5.2",
     "typescript": "^5.9.2",
     "vss-web-extension-sdk": "^5.141.0",
-    "webpack": "^5.101.0",
+    "webpack": "^5.105.0",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^6.0.0"
   },
   "name": "split",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "azure-devops-ui": "^2.259.0",
     "react": "~16.13.1",
     "react-dom": "~16.13.1"
   },
+  "overrides": {
+    "glob": "^14.0.6"
+  },
   "scripts": {
     "dev": "npm run build:dev && webpack-dev-server --hot --progress --static ./dist ",
-    "clean:vsix": "npx rimraf *.vsix",
+    "clean:vsix": "npx rimraf --glob *.vsix",
     "clean": "npm run clean:vsix && npx rimraf dist",
     "build:dev": "npm run clean && webpack --progress",
     "build:release": "npm run clean && webpack --config webpack.prod.config.js --progress",
