@@ -3,6 +3,8 @@
   display: flex;
   border: 1px solid #DEDEDE;
   padding: 20px 0px;
+  box-sizing: border-box;
+  max-height: 45vh;
   overflow: auto;
 }
 
