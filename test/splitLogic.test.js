@@ -312,3 +312,32 @@ test('loadIncompleteChildren propagates work item service failures', async () =>
         getWorkItemTypeStates: async () => []
     }), failure);
 });
+test('create patch keeps Markdown on copied fields only', async () => {
+    const description = 'Line 1\n\nLine 2\n\n- Bullet 1\n- Bullet 2';
+    const source = makeWorkItem(10, { fields: {
+        [FIELDS.description]: description,
+        'Custom.Optional': 'Not copied'
+    } });
+    source.multilineFieldsFormat = {
+        [FIELDS.description]: 'markdown',
+        'Custom.Optional': 'Markdown'
+    };
+    const { dependencies, calls } = createDependencies({ source });
+    await performWorkItemSplit(10, [], false, '', dependencies);
+
+    const patch = calls.find(call => call[0] === 'createWorkItem')[1];
+    assert.equal(patchValue(patch, FIELDS.description), description);
+    assert.deepEqual(patch.filter(item => item.path.startsWith('/multilineFieldsFormat/')), [
+        { op: 'add', path: '/multilineFieldsFormat/System.Description', value: 'Markdown' }
+    ]);
+});
+
+test('create patch leaves HTML descriptions in the default format', async () => {
+    const source = makeWorkItem(10);
+    source.multilineFieldsFormat = { [FIELDS.description]: 'html' };
+    const { dependencies, calls } = createDependencies({ source });
+    await performWorkItemSplit(10, [], false, '', dependencies);
+
+    const patch = calls.find(call => call[0] === 'createWorkItem')[1];
+    assert.equal(patch.some(item => item.path.startsWith('/multilineFieldsFormat/')), false);
+});

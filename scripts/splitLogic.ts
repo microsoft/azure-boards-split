@@ -3,6 +3,7 @@ import { AdditionalFields, CoreFields } from "./constants";
 export interface SplitWorkItem {
     id: number;
     fields: Record<string, any>;
+    multilineFieldsFormat?: Record<string, string>;
     relations?: SplitWorkItemRelation[];
 }
 
@@ -142,6 +143,12 @@ async function createSplitWorkItem<T extends SplitWorkItem>(
         }
         return createFieldPatch(field, workItem.fields[field]);
     });
+    // Azure DevOps defaults new multiline fields to HTML unless the patch specifies Markdown.
+    for (const field of fieldsToCopy) {
+        if (workItem.fields[field] != null && workItem.multilineFieldsFormat?.[field]?.toLowerCase() === "markdown") {
+            patch.push({ op: "add", path: `/multilineFieldsFormat/${field}`, value: "Markdown" });
+        }
+    }
     const history = `This work item was ${createHtmlLink("http://aka.ms/split", "split")} from work item ${createWorkItemHtmlLink(context, workItem.id)}: ${workItem.fields[CoreFields.Title]}`;
     patch.push(createFieldPatch(CoreFields.History, history));
 
