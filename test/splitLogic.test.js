@@ -312,3 +312,13 @@ test('loadIncompleteChildren propagates work item service failures', async () =>
         getWorkItemTypeStates: async () => []
     }), failure);
 });
+test('splitting a child preserves a hyperlink with the same final number', async () => {
+    const source = makeWorkItem(10, { relations: [
+        { rel: 'Hyperlink', url: 'https://example.org/tickets/42' },
+        { rel: 'System.LinkTypes.Hierarchy-Forward', url: 'https://dev.azure.test/_apis/wit/workItems/42' }
+    ] });
+    const { dependencies, calls } = createDependencies({ source });
+    await performWorkItemSplit(10, [42], false, undefined, dependencies);
+    const [, patch] = calls.find(([op, , id]) => op === 'updateWorkItem' && id === 10);
+    assert.deepEqual(patch.filter(op => op.op === 'remove').map(op => op.path), ['/relations/1']);
+});

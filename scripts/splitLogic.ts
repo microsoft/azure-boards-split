@@ -161,6 +161,9 @@ async function removeChildLinks<T extends SplitWorkItem>(
     const relations = workItem.relations || [];
     const indices: number[] = [];
     relations.forEach((relation, index) => {
+        if (relation.rel === "Hyperlink") {
+            return;
+        }
         const relationId = parseInt(relation.url.substring(relation.url.lastIndexOf("/") + 1), 10);
         if (childIds.indexOf(relationId) !== -1) {
             indices.unshift(index);
